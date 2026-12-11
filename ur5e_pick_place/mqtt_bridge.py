@@ -113,7 +113,8 @@ class MQTTBridgeNode(Node):
         result = self.client.publish(
             topic,
             json.dumps(data),
-            qos=1
+            qos=1,
+            retain=(topic == "gripper/status")
         )
 
         if result.rc == mqtt.MQTT_ERR_SUCCESS:
@@ -138,7 +139,6 @@ class MQTTBridgeNode(Node):
 
         input_byte = 0
 
-        # Use bit offsets parsed from the IODD.
         for name, signal in self.input_signals.items():
 
             if status.get(name, False):
@@ -154,7 +154,6 @@ class MQTTBridgeNode(Node):
 
     def publish_process_data(self, output_byte, status):
 
-        # ProcessDataOut: command byte and decoded signals.
         output_status = {}
 
         for name, signal in self.output_signals.items():
@@ -173,10 +172,8 @@ class MQTTBridgeNode(Node):
             }
         )
 
-        # ProcessDataIn: dynamically encode simulator status.
         input_byte = self.encode_input_byte(status)
 
-        # Decode the input byte using the IODD protocol.
         decoded_status = self.protocol.decode_input(input_byte)
 
         self.publish_message(
@@ -227,7 +224,6 @@ class MQTTBridgeNode(Node):
 
             status = None
 
-            # Maximum two grasp attempts.
             for attempt in range(2):
 
                 self.get_logger().info(
@@ -285,7 +281,6 @@ class MQTTBridgeNode(Node):
                         "Aborting pick operation."
                     )
 
-                # Reopen after every failed attempt.
                 open_output = self.protocol.create_output(
                     open_gripper=True
                 )

@@ -36,3 +36,15 @@ services:
     volumes:
       - .:/workspace
     command: bash -c "python3 ur5e_pick_place/tf_transform_node.py"
+
+
+  controller:
+    image: ur5e-pick-place:latest
+    container_name: ur5e-controller
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    depends_on:
+      - vision
+      - tf_transform
+    command: bash -c "python3 ur5e_pick_place/ros_controller_node.py"
