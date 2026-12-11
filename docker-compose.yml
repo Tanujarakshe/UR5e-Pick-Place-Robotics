@@ -1,0 +1,38 @@
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: ur5e-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  ros2:
+    image: ur5e-pick-place:latest
+    container_name: ur5e-ros2
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+    depends_on:
+      - mosquitto
+    command: bash -c "sleep 5 && python3 ur5e_pick_place/mqtt_bridge.py"
+
+  vision:
+    image: ur5e-pick-place:latest
+    container_name: ur5e-vision
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: bash -c "python3 ur5e_pick_place/vision_node.py"
+
+  tf_transform:
+    image: ur5e-pick-place:latest
+    container_name: ur5e-tf
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: bash -c "python3 ur5e_pick_place/tf_transform_node.py"
